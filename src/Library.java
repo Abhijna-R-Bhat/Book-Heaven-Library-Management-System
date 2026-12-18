@@ -1,11 +1,56 @@
 
 import java.util.ArrayList;
 import java.util.Scanner;
+import java.io.*;
 
 public class Library {
 
     private ArrayList<Book> books = new ArrayList<>();
     private ArrayList<Student> students = new ArrayList<>();
+
+    private static final String FILE_NAME = "library.dat";
+
+    // Constructor: Load saved data when Library starts
+    public Library() {
+        loadData();
+    }
+
+    // Save books and students into a file
+    private void saveData() {
+
+        try (ObjectOutputStream out =
+                new ObjectOutputStream(new FileOutputStream(FILE_NAME))) {
+
+            out.writeObject(books);
+            out.writeObject(students);
+
+        } catch (IOException e) {
+            System.out.println("Error saving data: " + e.getMessage());
+        }
+    }
+
+    // Load previously saved data
+    @SuppressWarnings("unchecked")
+    private void loadData() {
+
+        File file = new File(FILE_NAME);
+
+        if (!file.exists()) {
+            return;
+        }
+
+        try (ObjectInputStream in =
+                new ObjectInputStream(new FileInputStream(FILE_NAME))) {
+
+            books = (ArrayList<Book>) in.readObject();
+            students = (ArrayList<Student>) in.readObject();
+
+            System.out.println("Previous library data loaded successfully!");
+
+        } catch (IOException | ClassNotFoundException e) {
+            System.out.println("Error loading data: " + e.getMessage());
+        }
+    }
 
     // ==========================================
     // METHODS FOR JAVA SWING GUI
@@ -22,6 +67,8 @@ public class Library {
 
         Book book = new Book(id, title, author);
         books.add(book);
+
+        saveData();
 
         return true;
     }
@@ -64,6 +111,8 @@ public class Library {
 
         selectedBook.issueBook(student);
 
+        saveData();
+
         return "Book issued successfully!";
     }
 
@@ -81,6 +130,8 @@ public class Library {
         }
 
         selectedBook.returnBook();
+
+        saveData();
 
         return "Book returned successfully!";
     }
